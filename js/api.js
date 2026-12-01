@@ -1,4 +1,4 @@
-const API_URL = "https://mocki.io/v1/plantas";
+const API_URL = "https://6b0f23f89c7de9cee4073af0.mockapi.io/plantas";
 const STORAGE_KEY = "vivero_raiz_plantas";
 
 function obtenerRespaldoLocal() {
@@ -38,7 +38,7 @@ const ServicioPlantas = {
       throw new Error("No encontrada en API");
     } catch (error) {
       const lista = obtenerRespaldoLocal();
-      const encontrada = lista.find(p => p.id === Number(id));
+      const encontrada = lista.find(p => String(p.id) === String(id));
       if (encontrada) return encontrada;
       throw new Error(`No se encontró la planta con ID ${id}`);
     }
@@ -55,8 +55,8 @@ const ServicioPlantas = {
       return await respuesta.json();
     } catch (error) {
       const lista = obtenerRespaldoLocal();
-      const nuevoId = lista.length > 0 ? Math.max(...lista.map(p => p.id)) + 1 : 1;
-      const plantaCreada = { id: nuevoId, ...nuevaPlanta };
+      const nuevoId = lista.length > 0 ? Math.max(...lista.map(p => Number(p.id) || 0)) + 1 : 1;
+      const plantaCreada = { id: String(nuevoId), ...nuevaPlanta };
       lista.push(plantaCreada);
       guardarRespaldoLocal(lista);
       return plantaCreada;
@@ -74,15 +74,14 @@ const ServicioPlantas = {
       return await respuesta.json();
     } catch (error) {
       const lista = obtenerRespaldoLocal();
-      const indice = lista.findIndex(p => p.id === Number(id));
+      const indice = lista.findIndex(p => String(p.id) === String(id));
       if (indice === -1) throw new Error("La planta a editar no existe.");
       
-      lista[indice] = { ...lista[indice], ...datosActualizados, id: Number(id) };
+      lista[indice] = { ...lista[indice], ...datosActualizados, id: String(id) };
       guardarRespaldoLocal(lista);
       return lista[indice];
     }
   },
-
 
   async eliminar(id) {
     try {
@@ -93,7 +92,7 @@ const ServicioPlantas = {
       return true;
     } catch (error) {
       const lista = obtenerRespaldoLocal();
-      const filtrada = lista.filter(p => p.id !== Number(id));
+      const filtrada = lista.filter(p => String(p.id) !== String(id));
       guardarRespaldoLocal(filtrada);
       return true;
     }
